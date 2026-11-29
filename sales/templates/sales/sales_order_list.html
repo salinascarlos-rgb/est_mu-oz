@@ -59,7 +59,7 @@
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ so.issue_date|date:"Y-m-d" }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ so.estimated_delivery_date|date:"Y-m-d" }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm"><span class="px-2 py-1 rounded-full text-xs font-semibold bg-[#E8F8EF] text-[#005C2A]">{{ so.status.name }}</span></td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-900">{{ so.total_amount|floatformat:0|intcomma }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-900">{{ so.total_amount|floatformat:"0g" }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ so.created_by.username|default:"N/A" }}</td>
             </tr>
             {% empty %}

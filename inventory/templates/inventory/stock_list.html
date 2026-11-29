@@ -52,11 +52,11 @@
     </div>
     <div class="bg-white p-4 rounded-lg shadow-md">
         <p class="text-sm text-gray-500">Valor del inventario (costo promedio)</p>
-        <p class="text-2xl font-bold text-gray-800">{% if total_value is not None %}{{ currency_symbol }} {{ total_value|floatformat:0|intcomma }}{% else %}—{% endif %}</p>
+        <p class="text-2xl font-bold text-gray-800">{% if total_value is not None %}{{ currency_symbol }} {{ total_value|floatformat:"0g" }}{% else %}—{% endif %}</p>
     </div>
     <div class="bg-white p-4 rounded-lg shadow-md">
         <p class="text-sm text-gray-500">Valor en {{ base_currency }}{% if snapshot_date %} (foto del {{ snapshot_date|date:"Y-m-d" }}){% endif %}</p>
-        <p class="text-2xl font-bold text-gray-800">{% if snapshot_date %}{{ base_currency }} {{ total_value_base|floatformat:2|intcomma }}{% else %}—{% endif %}</p>
+        <p class="text-2xl font-bold text-gray-800">{% if snapshot_date %}{{ base_currency }} {{ total_value_base|floatformat:"2g" }}{% else %}—{% endif %}</p>
     </div>
 </div>
 
@@ -86,9 +86,9 @@
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-yellow-700">{{ row.reserved|intcomma }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-right font-semibold {% if row.available <= 0 %}text-red-600{% else %}text-green-700{% endif %}">{{ row.available|intcomma }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.id_material__unit__symbol }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-500">{% if row.avg_cost is not None %}{{ row.avg_cost|floatformat:2|intcomma }}{% else %}—{% endif %}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-900">{% if row.value is not None %}{{ row.value|floatformat:0|intcomma }}{% else %}—{% endif %}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-500">{% if row.value_base is not None %}{{ row.value_base|floatformat:2|intcomma }}{% else %}—{% endif %}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-500">{% if row.avg_cost is not None %}{{ row.avg_cost|floatformat:"2g" }}{% else %}—{% endif %}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-900">{% if row.value is not None %}{{ row.value|floatformat:"0g" }}{% else %}—{% endif %}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-500">{% if row.value_base is not None %}{{ row.value_base|floatformat:"2g" }}{% else %}—{% endif %}</td>
             </tr>
             {% empty %}
             <tr>

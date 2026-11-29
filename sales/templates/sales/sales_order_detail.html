@@ -36,17 +36,17 @@
                 <td class="px-4 py-3 text-sm text-gray-900">{{ line.id_location.code }}</td>
                 <td class="px-4 py-3 text-sm text-right">{{ line.quantity|intcomma }} {{ line.unit_material.symbol }}</td>
                 <td class="px-4 py-3 text-sm text-right text-gray-500">{{ line.shipped_quantity|intcomma }}</td>
-                <td class="px-4 py-3 text-sm text-right">{{ line.currency.symbol }} {{ line.price|floatformat:2|intcomma }}</td>
-                <td class="px-4 py-3 text-sm text-right text-gray-500">{{ line.wac|floatformat:2|intcomma }}</td>
+                <td class="px-4 py-3 text-sm text-right">{{ line.currency.symbol }} {{ line.price|floatformat:"2g" }}</td>
+                <td class="px-4 py-3 text-sm text-right text-gray-500">{{ line.wac|floatformat:"2g" }}</td>
                 <td class="px-4 py-3 text-sm text-right font-semibold {% if line.margin < 0 %}text-red-600{% else %}text-green-700{% endif %}">{{ line.margin|floatformat:2 }}%</td>
-                <td class="px-4 py-3 text-sm text-right text-gray-900">{{ line.line_total|floatformat:0|intcomma }}</td>
+                <td class="px-4 py-3 text-sm text-right text-gray-900">{{ line.line_total|floatformat:"0g" }}</td>
             </tr>
             {% endfor %}
         </tbody>
         <tfoot>
             <tr>
                 <td colspan="8" class="px-4 py-3 text-right text-sm font-semibold text-gray-700">Total</td>
-                <td class="px-4 py-3 text-right text-sm font-bold text-gray-900">{{ order.total_amount|floatformat:0|intcomma }}</td>
+                <td class="px-4 py-3 text-right text-sm font-bold text-gray-900">{{ order.total_amount|floatformat:"0g" }}</td>
             </tr>
         </tfoot>
     </table>
