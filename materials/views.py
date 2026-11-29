@@ -1,3 +1,4 @@
+from django.db.models import ProtectedError
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .models import Material, Unit, MaterialType
@@ -97,7 +98,7 @@ def material_create(request):
     max_permission = UserRole.objects.filter(user_id=request.user).aggregate(max_permission=models.Max('role__materials'))['max_permission'] or 0
 
     if max_permission == 1:
-        return redirect('materials')
+        return redirect('materials:materials_list')
     if max_permission == 0:
         return redirect('dashboard')
     
@@ -108,8 +109,8 @@ def material_create(request):
             material = form.save(commit=False)
             material.created_by = request.user
             material.save()
-
-            return redirect('materials:material_create')
+            messages.success(request, f"Material {material} creado correctamente.")
+            return redirect('materials:materials_list')
     else:
         form = MaterialForm()
 
@@ -123,7 +124,7 @@ def material_edit(request,pk):
     max_permission = UserRole.objects.filter(user_id=request.user).aggregate(max_permission=models.Max('role__materials'))['max_permission'] or 0
 
     if max_permission == 1:
-        return redirect('materials')
+        return redirect('materials:materials_list')
     if max_permission == 0:
         return redirect('dashboard')
     
@@ -131,6 +132,7 @@ def material_edit(request,pk):
         form = MaterialForm(request.POST, instance=material)
         if form.is_valid():
             form.save()
+            messages.success(request, f"Material {material} actualizado correctamente.")
             return redirect('materials:materials_list')
     else:
         form = MaterialForm(instance=material)
@@ -153,7 +155,15 @@ def material_delete(request,pk):
     material = get_object_or_404(Material,pk=pk)
 
     if request.method == 'POST':
-        material.delete()
+        try:
+            material.delete()
+            messages.success(request, f"Material {material} eliminado.")
+        except ProtectedError:
+            messages.error(
+                request,
+                f"No se puede eliminar {material} porque ya se usa en otros registros "
+                f"(compras, ventas o movimientos). Puede marcarlo como inactivo."
+            )
         return redirect('materials:materials_list')
     
     return redirect('materials:materials_list')
@@ -164,7 +174,7 @@ def material_bulk_create(request):
     max_permission = UserRole.objects.filter(user_id=request.user).aggregate(max_permission=models.Max('role__materials'))['max_permission'] or 0
 
     if max_permission < 2:
-        return redirect('materials:material_list')
+        return redirect('materials:materials_list')
     
     if request.method == 'POST':
         form = CsvUploadForm(request.POST,request.FILES)

@@ -11,5 +11,5 @@ class CustomerForm(forms.ModelForm):
 class CsvUploadForm(forms.Form):
     csv_file=forms.FileField(
         label='Archivo CSV de clientes',
-        help_text='The file must contain headers that match the model fields.'
+        help_text='El archivo debe tener encabezados que coincidan con los campos del modelo.'
     )

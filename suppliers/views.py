@@ -1,3 +1,4 @@
+from django.db.models import ProtectedError
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .models import Supplier
@@ -102,7 +103,7 @@ def supplier_create(request):
     max_permission = UserRole.objects.filter(user_id=request.user).aggregate(max_permission=models.Max('role__suppliers'))['max_permission'] or 0
 
     if max_permission == 1:
-        return redirect('suppliers')
+        return redirect('suppliers:suppliers_list')
     if max_permission == 0:
         return redirect('dashboard')
     
@@ -113,8 +114,8 @@ def supplier_create(request):
             supplier = form.save(commit=False)
             supplier.created_by = request.user
             supplier.save()
-
-            return redirect('suppliers:supplier_create')
+            messages.success(request, f"Proveedor {supplier} creado correctamente.")
+            return redirect('suppliers:suppliers_list')
     else:
         form = SupplierForm()
 
@@ -128,7 +129,7 @@ def supplier_edit(request,pk):
     max_permission = UserRole.objects.filter(user_id=request.user).aggregate(max_permission=models.Max('role__suppliers'))['max_permission'] or 0
 
     if max_permission == 1:
-        return redirect('suppliers')
+        return redirect('suppliers:suppliers_list')
     if max_permission == 0:
         return redirect('dashboard')
     
@@ -136,6 +137,7 @@ def supplier_edit(request,pk):
         form = SupplierForm(request.POST, instance=supplier)
         if form.is_valid():
             form.save()
+            messages.success(request, f"Proveedor {supplier} actualizado correctamente.")
             return redirect('suppliers:suppliers_list')
     else:
         form = SupplierForm(instance=supplier)
@@ -158,7 +160,15 @@ def supplier_delete(request,pk):
     supplier = get_object_or_404(Supplier,pk=pk)
 
     if request.method == 'POST':
-        supplier.delete()
+        try:
+            supplier.delete()
+            messages.success(request, f"Proveedor {supplier} eliminado.")
+        except ProtectedError:
+            messages.error(
+                request,
+                f"No se puede eliminar {supplier} porque ya se usa en otros registros "
+                f"(compras, ventas o movimientos). Puede marcarlo como inactivo."
+            )
         return redirect('suppliers:suppliers_list')
     
     return redirect('suppliers:suppliers_list')
