@@ -6,3 +6,10 @@ env/
 .env
 *.sqlite3-journal
 staticfiles/
+
+# Base de datos local (contiene usuarios y contraseñas)
+db.sqlite3
+*.sqlite3
+
+# Archivos subidos por usuarios
+media/

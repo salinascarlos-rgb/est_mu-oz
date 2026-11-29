@@ -14,21 +14,33 @@ import os
 import sys
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Variables de entorno desde el archivo .env (no se sube a GitHub; ver .env.example)
+load_dotenv(BASE_DIR / ".env")
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
+RUNNING_TESTS = "test" in sys.argv
+
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get(
-    "DJANGO_SECRET_KEY",
-    "django-insecure-7%x+vm+$1v(+nks+#+_dra48u*nm8=9@v10n)m=%#ps$*xx=at",
-)
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if RUNNING_TESTS:
+        SECRET_KEY = "clave-solo-para-pruebas-no-usar-en-produccion"
+    else:
+        raise ImproperlyConfigured(
+            "Falta DJANGO_SECRET_KEY. Copie .env.example como .env y genere una clave con:\n"
+            "python3 -c \"from django.core.management.utils import get_random_secret_key; "
+            "print(get_random_secret_key())\""
+        )
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("DJANGO_DEBUG", "True") == "True"
+# Por seguridad viene apagado; en desarrollo se activa con DJANGO_DEBUG=True en .env
+DEBUG = os.environ.get("DJANGO_DEBUG", "False") == "True"
 
 ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h]
 
@@ -145,6 +157,6 @@ STATIC_URL = "static/"
 # Moneda base para valorizar el inventario (como en el curso)
 BASE_CURRENCY = os.environ.get("BASE_CURRENCY", "USD")
 # Ejecutar en segundo plano la descarga de tasas y la foto diaria de stock al abrir el dashboard
-BACKGROUND_TASKS_ENABLED = os.environ.get("BACKGROUND_TASKS_ENABLED", "True") == "True" and "test" not in sys.argv
+BACKGROUND_TASKS_ENABLED = os.environ.get("BACKGROUND_TASKS_ENABLED", "True") == "True" and not RUNNING_TESTS
 # Minutos mínimos entre dos ejecuciones de las tareas de fondo
 BACKGROUND_TASKS_INTERVAL_MINUTES = 30
