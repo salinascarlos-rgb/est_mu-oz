@@ -1,3 +1,4 @@
+from django.db.models import ProtectedError
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .models import Customer
@@ -85,7 +86,7 @@ def customer_create(request):
     max_permission = UserRole.objects.filter(user_id=request.user).aggregate(max_permission=models.Max('role__customers'))['max_permission'] or 0
 
     if max_permission == 1:
-        return redirect('customers')
+        return redirect('customers:customers_list')
     if max_permission == 0:
         return redirect('dashboard')
     
@@ -96,8 +97,8 @@ def customer_create(request):
             customer = form.save(commit=False)
             customer.created_by = request.user
             customer.save()
-
-            return redirect('customers:customer_create')
+            messages.success(request, f"Cliente {customer} creado correctamente.")
+            return redirect('customers:customers_list')
     else:
         form = CustomerForm()
 
@@ -106,12 +107,12 @@ def customer_create(request):
 @login_required
 def customer_edit(request,pk):
 
-    customer = get_object_or_404(customer,pk=pk)
+    customer = get_object_or_404(Customer,pk=pk)
 
     max_permission = UserRole.objects.filter(user_id=request.user).aggregate(max_permission=models.Max('role__customers'))['max_permission'] or 0
 
     if max_permission == 1:
-        return redirect('customers')
+        return redirect('customers:customers_list')
     if max_permission == 0:
         return redirect('dashboard')
     
@@ -119,7 +120,8 @@ def customer_edit(request,pk):
         form = CustomerForm(request.POST, instance=customer)
         if form.is_valid():
             form.save()
-            return redirect('customers:customer_list')
+            messages.success(request, f"Cliente {customer} actualizado correctamente.")
+            return redirect('customers:customers_list')
     else:
         form = CustomerForm(instance=customer)
 
@@ -136,15 +138,23 @@ def customer_delete(request,pk):
     max_permission = UserRole.objects.filter(user_id=request.user).aggregate(max_permission=models.Max('role__customers'))['max_permission'] or 0
 
     if max_permission < 2:
-        return redirect('customers:customer_list')
+        return redirect('customers:customers_list')
     
-    customer = get_object_or_404(customer,pk=pk)
+    customer = get_object_or_404(Customer,pk=pk)
 
     if request.method == 'POST':
-        customer.delete()
-        return redirect('customers:customer_list')
+        try:
+            customer.delete()
+            messages.success(request, f"Cliente {customer} eliminado.")
+        except ProtectedError:
+            messages.error(
+                request,
+                f"No se puede eliminar {customer} porque ya se usa en otros registros "
+                f"(compras, ventas o movimientos). Puede marcarlo como inactivo."
+            )
+        return redirect('customers:customers_list')
     
-    return redirect('customers:customer_list')
+    return redirect('customers:customers_list')
 
 @login_required
 def customer_bulk_create(request):
@@ -152,7 +162,7 @@ def customer_bulk_create(request):
     max_permission = UserRole.objects.filter(user_id=request.user).aggregate(max_permission=models.Max('role__customers'))['max_permission'] or 0
 
     if max_permission < 2:
-        return redirect('customers:customer_list')
+        return redirect('customers:customers_list')
     
     if request.method == 'POST':
         form = CsvUploadForm(request.POST,request.FILES)
